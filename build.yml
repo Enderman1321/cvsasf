@@ -1,0 +1,59 @@
+name: Build Visualsy
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check source files are in the repo
+        run: |
+          if [ ! -f src/main/java/pl/visualsy/VisualsyClient.java ]; then
+            echo "::error::src/main/java/pl/visualsy/VisualsyClient.java is missing - the src folder was not uploaded to the repo!"
+            find . -not -path './.git/*' -type f | sort
+            exit 1
+          fi
+          find src -type f | sort
+
+      - name: Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.12
+
+      - name: Build
+        run: gradle build --no-daemon
+
+      - name: Verify jar contains the mod classes
+        run: |
+          ls -la build/libs
+          unzip -l build/libs/visualsy-*.jar
+          unzip -l build/libs/visualsy-*.jar | grep -q 'pl/visualsy/VisualsyClient.class'
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: visualsy-jar
+          path: build/libs/*.jar
+
+      - name: Release (on v* tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/libs/*.jar

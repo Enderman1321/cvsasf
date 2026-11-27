@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "visualsy",
+  "version": "${version}",
+  "name": "Visualsy",
+  "description": "Lekki mod wizualny: czytelny HUD z animowanym logo, FPS, koordynatami i klawiszami.",
+  "authors": ["Visualsy"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["pl.visualsy.VisualsyClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
